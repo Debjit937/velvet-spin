@@ -1,0 +1,1055 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Velvet Spin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg-primary: #0A0A1A;
+      --bg-secondary: #1E0033;
+      --card-bg: rgba(255,255,255,0.05);
+      --card-border: rgba(212,175,55,0.2);
+      --text-primary: #fff;
+      --text-secondary: rgba(255,255,255,0.7);
+      --gold: #D4AF37;
+      --gold-light: #FFD966;
+      --purple: #6A0DAD;
+      --cyan: #00E5FF;
+      --nav-bg: rgba(255,255,255,0.06);
+      --nav-active: rgba(212,175,55,0.1);
+      --shadow-card: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(110,13,173,0.3);
+      --modal-bg: rgba(20,20,40,0.95);
+      --overlay-bg: rgba(0,0,0,0.7);
+    }
+    body.light-theme {
+      --bg-primary: #F5F0FF;
+      --bg-secondary: #EDE4FF;
+      --card-bg: rgba(255,255,255,0.7);
+      --card-border: rgba(212,175,55,0.5);
+      --text-primary: #1E0033;
+      --text-secondary: rgba(30,0,51,0.7);
+      --nav-bg: rgba(255,255,255,0.5);
+      --nav-active: rgba(212,175,55,0.3);
+      --shadow-card: 0 10px 30px rgba(0,0,0,0.1), 0 0 20px rgba(110,13,173,0.2);
+      --modal-bg: rgba(255,245,240,0.95);
+      --overlay-bg: rgba(0,0,0,0.4);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+      user-select: none; transition: background 0.3s, color 0.3s;
+    }
+
+    /* Splash */
+    .splash {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 10;
+      background: radial-gradient(circle at center, #1E0033 0%, #0A0A1A 80%);
+      transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1), visibility 0.8s;
+    }
+    body.light-theme .splash { background: radial-gradient(circle at center, #EDE4FF 0%, #F5F0FF 80%); }
+    .splash.fade-out { opacity: 0; visibility: hidden; }
+    .logo-wrapper { position: relative; width: 160px; height: 160px; margin-bottom: 30px; }
+    .logo-circle {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 60px rgba(110,13,173,0.6), 0 0 120px rgba(0,229,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      animation: logoReveal 2s cubic-bezier(0.23,1,0.32,1) forwards;
+    }
+    .logo-text {
+      font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700;
+      background: linear-gradient(135deg, #D4AF37 0%, #FFD966 70%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; filter: drop-shadow(0 0 15px rgba(212,175,55,0.5));
+      animation: textGlow 2s infinite alternate;
+    }
+    @keyframes logoReveal {
+      0% { transform: scale(0.3); opacity: 0; filter: blur(10px); }
+      60% { transform: scale(1.08); opacity: 1; filter: blur(0px); }
+      100% { transform: scale(1); opacity: 1; filter: blur(0px); }
+    }
+    @keyframes textGlow {
+      0% { filter: drop-shadow(0 0 10px rgba(212,175,55,0.6)); }
+      100% { filter: drop-shadow(0 0 20px rgba(212,175,55,1)); }
+    }
+    .app-name {
+      font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 400;
+      letter-spacing: 6px; color: rgba(255,255,255,0.85);
+      text-transform: uppercase; margin-bottom: 8px;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+    .app-name span { font-weight: 300; color: #D4AF37; }
+    .disclaimer {
+      font-size: 11px; color: rgba(255,255,255,0.5);
+      letter-spacing: 1px; margin-top: 10px;
+      animation: fadeInUp 1s ease-out 0.7s both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .particles { position: absolute; inset: 0; pointer-events: none; }
+    .particle {
+      position: absolute; width: 3px; height: 3px;
+      background: #D4AF37; border-radius: 50%;
+      box-shadow: 0 0 8px #D4AF37;
+      animation: float 4s infinite ease-in-out; opacity: 0;
+    }
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 0.8; } 80% { opacity: 0.2; }
+      100% { transform: translateY(-180px) scale(0.5); opacity: 0; }
+    }
+
+    /* Login */
+    .login-screen {
+      position: absolute; inset: 0; z-index: 9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, #1E0033 0%, #0A0A1A 90%);
+      transition: opacity 0.5s, visibility 0.5s; padding: 20px;
+    }
+    body.light-theme .login-screen { background: radial-gradient(circle at center, #EDE4FF 0%, #F5F0FF 90%); }
+    .login-screen.hidden { opacity: 0; visibility: hidden; }
+    .login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--gold); border-radius: 28px;
+      padding: 24px; width: 85%; max-width: 340px;
+      text-align: center; box-shadow: 0 0 40px rgba(212,175,55,0.3);
+      color: var(--text-primary);
+    }
+    .mascot {
+      width: 100px; height: 100px; margin: 0 auto 15px;
+      background: radial-gradient(circle at 30% 30%, rgba(212,175,55,0.3), transparent 70%);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px rgba(212,175,55,0.5);
+    }
+    .login-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: var(--gold); margin-bottom: 15px; }
+    .terms-text { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .terms-text a { color: var(--gold); }
+    .age-check { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; font-size: 14px; }
+    .age-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); }
+    .input-field {
+      width: 100%; padding: 12px 16px; margin: 8px 0;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 40px; color: var(--text-primary); font-size: 14px; outline: none;
+    }
+    .input-field:focus { border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
+    .login-btn {
+      width: 100%; padding: 14px; margin-top: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none; border-radius: 40px; font-weight: 700; color: #0A0A1A; font-size: 16px; cursor: pointer;
+    }
+    .login-btn:disabled { opacity: 0.6; pointer-events: none; }
+    .guest-link { margin-top: 15px; color: var(--text-secondary); font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+    /* Home Screen */
+    .home-screen {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      z-index: 5; opacity: 0; visibility: hidden;
+      transition: opacity 0.5s ease;
+      background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      padding: 16px; overflow-y: auto;
+    }
+    .home-screen.active { opacity: 1; visibility: visible; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 15px; padding: 8px 4px;
+    }
+    .wallet {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border); border-radius: 40px;
+      padding: 10px 20px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      color: var(--text-primary); cursor: pointer;
+    }
+    .wallet i { color: var(--gold); font-size: 20px; }
+    .wallet .balance { color: var(--text-primary); font-weight: 600; font-size: 18px; }
+
+    .settings-btn {
+      width: 42px; height: 42px; background: var(--card-bg);
+      backdrop-filter: blur(12px); border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-primary); font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      cursor: pointer; transition: all 0.2s; overflow: hidden;
+    }
+    .settings-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.15); }
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0); animation: rippleEffect 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleEffect { to { transform: scale(4); opacity: 0; } }
+
+    .spin-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border); border-radius: 28px;
+      padding: 20px; display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+      position: relative; overflow: hidden;
+    }
+    .spin-card::before {
+      content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border-radius: 30px;
+      background: linear-gradient(45deg, var(--gold), var(--purple), var(--cyan));
+      z-index: -1; opacity: 0.3; filter: blur(8px);
+    }
+    canvas#wheelCanvas {
+      width: 230px; height: 230px; border-radius: 50%;
+      box-shadow: 0 0 25px rgba(212,175,55,0.6), inset 0 0 15px rgba(0,0,0,0.5);
+      margin-bottom: 20px;
+    }
+    .bet-selector {
+      display: flex; gap: 8px; margin-bottom: 15px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .bet-chip {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 30px; padding: 8px 16px;
+      color: var(--text-secondary); font-weight: 600; font-size: 14px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .bet-chip.active {
+      background: var(--gold); color: #0A0A1A; border-color: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .spin-btn {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none; padding: 16px 50px; border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700;
+      letter-spacing: 2px; color: #0A0A1A; text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(212,175,55,0.5), 0 0 30px rgba(212,175,55,0.3);
+      transition: all 0.3s; animation: pulseGlow 2s infinite;
+      position: relative; overflow: hidden;
+    }
+    .spin-btn:active { transform: scale(0.95); box-shadow: 0 5px 15px rgba(212,175,55,0.7); }
+    .spin-btn:disabled { opacity: 0.6; pointer-events: none; animation: none; }
+    .spin-btn .loader {
+      display: none;
+      width: 20px; height: 20px; border: 3px solid rgba(0,0,0,0.2);
+      border-top: 3px solid #0A0A1A; border-radius: 50%;
+      animation: spinLoader 1s linear infinite;
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    }
+    @keyframes spinLoader { to { transform: translateY(-50%) rotate(360deg); } }
+    .spin-btn.spinning .loader { display: inline-block; }
+    .spin-btn.spinning .btn-text { visibility: hidden; }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 15px rgba(212,175,55,0.4); }
+      50% { box-shadow: 0 0 35px rgba(212,175,55,0.8), 0 0 60px rgba(212,175,55,0.4); }
+      100% { box-shadow: 0 0 15px rgba(212,175,55,0.4); }
+    }
+
+    .cards-row { display: flex; gap: 15px; margin-bottom: 20px; }
+    .action-card {
+      flex: 1; background: var(--card-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4); color: var(--text-primary);
+      transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .action-card:active { transform: scale(0.96); }
+    .action-card i { font-size: 24px; color: var(--gold); }
+    .action-card .label { font-size: 13px; font-weight: 500; }
+    .badge {
+      position: absolute; top: -5px; right: -5px;
+      width: 14px; height: 14px; background: #FF4500; border-radius: 50%;
+      box-shadow: 0 0 8px #FF4500; animation: badgePulse 1.5s infinite;
+      display: none;
+    }
+    @keyframes badgePulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .action-card.has-reward .badge { display: block; }
+
+    .bottom-nav {
+      margin-top: auto; display: flex; justify-content: space-around; align-items: center;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 30px; padding: 10px 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      color: var(--text-secondary); font-size: 12px;
+      padding: 8px 14px; border-radius: 20px; transition: 0.2s; cursor: pointer;
+      position: relative;
+    }
+    .nav-item i { font-size: 18px; margin-bottom: 4px; }
+    .nav-item.active { color: var(--gold); background: var(--nav-active); box-shadow: 0 0 15px rgba(212,175,55,0.2); }
+
+    /* Reward Popup */
+    .reward-popup {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      background: var(--modal-bg);
+      backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(212,175,55,0.6);
+      border-radius: 28px; padding: 30px; z-index: 20;
+      display: flex; flex-direction: column; align-items: center;
+      box-shadow: 0 0 50px rgba(212,175,55,0.5);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      text-align: center; color: var(--text-primary);
+    }
+    .reward-popup.show { transform: translate(-50%, -50%) scale(1); }
+    .reward-popup .amount {
+      font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700;
+      color: var(--gold); margin: 10px 0;
+    }
+    .reward-popup button {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light)); border: none;
+      padding: 12px 30px; border-radius: 50px; font-weight: 700; margin-top: 20px;
+      color: #0A0A1A; cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: var(--overlay-bg);
+      backdrop-filter: blur(6px); z-index: 25;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: 0.3s;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--modal-bg);
+      backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(212,175,55,0.5); border-radius: 28px; padding: 24px;
+      width: 85%; max-width: 350px; text-align: center; color: var(--text-primary);
+      box-shadow: 0 0 40px rgba(212,175,55,0.4);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+    }
+    .modal-overlay.active .modal { transform: scale(1); }
+    .modal h2 { font-family: 'Space Grotesk', sans-serif; color: var(--gold); margin-bottom: 15px; }
+    .modal .close-btn {
+      position: absolute; top: 12px; right: 16px;
+      background: none; border: none; color: var(--text-primary); font-size: 20px; cursor: pointer;
+    }
+
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .switch {
+      position: relative; display: inline-block; width: 48px; height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.2); border-radius: 34px; transition: 0.3s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+    }
+    input:checked + .slider { background: var(--gold); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .coin-fly {
+      position: fixed; z-index: 100; pointer-events: none;
+      font-size: 28px; color: var(--gold-light);
+      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.7s;
+      filter: drop-shadow(0 0 8px gold);
+    }
+    .ambient-particles {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .ambient-particle {
+      position: absolute; width: 2px; height: 2px;
+      background: rgba(212,175,55,0.6); border-radius: 50%;
+      animation: ambientFloat 6s infinite ease-in-out;
+    }
+    @keyframes ambientFloat {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; } 90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="">
+  <!-- Splash -->
+  <div class="splash" id="splashScreen">
+    <div class="logo-wrapper"><div class="logo-circle"><span class="logo-text">V</span></div></div>
+    <div class="app-name">VELVET <span>SPIN</span></div>
+    <div class="disclaimer">✦ VIRTUAL COIN DEMO ✦</div>
+    <div class="particles" id="particlesContainer"></div>
+  </div>
+
+  <!-- Login Screen -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="mascot">
+        <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.4"/><path d="M30 4C22.8 4 17 9.8 17 17C17 21 19 24.6 22.2 26.8C19.6 28.4 18 31.2 18 34.4V38H42V34.4C42 31.2 40.4 28.4 37.8 26.8C41 24.6 43 21 43 17C43 9.8 37.2 4 30 4Z" fill="#D4AF37" opacity="0.7"/><circle cx="30" cy="20" r="6" fill="#D4AF37" opacity="0.5"/></svg>
+      </div>
+      <h2 class="login-title">Welcome to Velvet Spin</h2>
+      <div class="terms-text">
+        By playing, you agree to our <a href="#" onclick="alert('Terms of Service: Demo version')">Terms of Service</a> and <a href="#" onclick="alert('Privacy Policy: No data collected')">Privacy Policy</a>.
+      </div>
+      <div class="age-check">
+        <input type="checkbox" id="ageConfirm">
+        <label for="ageConfirm">I am 18+ years old</label>
+      </div>
+      <input type="email" class="input-field" id="loginEmail" placeholder="Email address">
+      <input type="password" class="input-field" id="loginPassword" placeholder="Password">
+      <button class="login-btn" id="loginButton">Play</button>
+      <div class="guest-link" onclick="skipLogin()">Play as Guest</div>
+    </div>
+  </div>
+
+  <!-- Home Screen -->
+  <div class="home-screen" id="homeScreen">
+    <div class="ambient-particles" id="ambientParticlesContainer"></div>
+    <div class="top-bar">
+      <div class="wallet" id="walletContainer" onclick="openWalletModal()">
+        <i class="fas fa-coins"></i>
+        <span class="balance" id="balanceDisplay">1,250</span>
+      </div>
+      <div class="settings-btn" id="settingsBtn"><i class="fas fa-cog"></i></div>
+    </div>
+    <div class="spin-card">
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
+      <div class="bet-selector" id="betSelector">
+        <div class="bet-chip active" data-bet="100">₹100</div>
+        <div class="bet-chip" data-bet="200">₹200</div>
+        <div class="bet-chip" data-bet="300">₹300</div>
+        <div class="bet-chip" data-bet="400">₹400</div>
+        <div class="bet-chip" data-bet="500">₹500</div>
+      </div>
+      <button class="spin-btn" id="spinButton"><span class="btn-text">SPIN</span><div class="loader"></div></button>
+    </div>
+    <div class="cards-row">
+      <div class="action-card" id="dailyCard"><div class="badge"></div><i class="fas fa-gift"></i><span class="label">Daily Bonus</span></div>
+      <div class="action-card" id="achievementsCard"><div class="badge"></div><i class="fas fa-trophy"></i><span class="label">Achievements</span></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" data-tab="home"><i class="fas fa-home"></i><span>Home</span></div>
+      <div class="nav-item" data-tab="stats"><i class="fas fa-star"></i><span>Stats</span></div>
+      <div class="nav-item" data-tab="profile"><i class="fas fa-user"></i><span>Profile</span></div>
+      <div class="nav-item" data-tab="settings"><i class="fas fa-sliders-h"></i><span>Settings</span></div>
+    </div>
+  </div>
+
+  <!-- Reward Popup -->
+  <div class="reward-popup" id="rewardPopup">
+    <div style="font-size:24px;" id="rewardTitle"></div>
+    <div class="amount" id="rewardAmount">+100</div>
+    <button onclick="closeReward()">Collect</button>
+  </div>
+
+  <!-- Wallet Modal (Deposit/Withdraw) -->
+  <div class="modal-overlay" id="walletModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeWalletModal()"><i class="fas fa-times"></i></button>
+      <h2>💰 Wallet (Demo)</h2>
+      <input type="number" class="input-field" id="walletAmount" placeholder="Amount in coins" min="1">
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button class="claim-btn" onclick="demoDeposit()">Deposit</button>
+        <button class="claim-btn" style="background: linear-gradient(135deg, #ff6b6b, #cc0000);" onclick="demoWithdraw()">Withdraw</button>
+      </div>
+      <p style="color: var(--text-secondary); font-size:12px; margin-top:10px;">This is a virtual demo feature.</p>
+    </div>
+  </div>
+
+  <!-- Daily Modal -->
+  <div class="modal-overlay" id="dailyModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeDailyModal()"><i class="fas fa-times"></i></button>
+      <h2>📅 Daily Reward</h2>
+      <div id="dailyStatus"></div>
+      <div class="timer" id="dailyTimer" style="display:none;">Next bonus in <span id="countdown"></span></div>
+      <button class="claim-btn" id="dailyClaimBtn" onclick="claimDailyReward()">Claim 200 Coins</button>
+    </div>
+  </div>
+
+  <!-- Achievements Modal -->
+  <div class="modal-overlay" id="achievementsModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeAchievementsModal()"><i class="fas fa-times"></i></button>
+      <h2>🏆 Achievements</h2>
+      <div id="achievementsList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeSettingsModal()"><i class="fas fa-times"></i></button>
+      <h2>⚙️ Settings</h2>
+      <div class="setting-row">
+        <span>Dark Theme</span>
+        <label class="switch"><input type="checkbox" id="themeToggle"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span>Sound</span>
+        <label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span>Language</span><span style="color: var(--text-secondary);">English (soon)</span>
+      </div>
+      <button class="claim-btn" style="margin:10px 0;" onclick="alert('Support: contact@velvetspin.demo')">Support</button>
+      <button class="claim-btn" style="margin:0 0 10px 0;" onclick="alert('About Velvet Spin v1.0 - Premium Demo')">About</button>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-overlay" id="statsModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeStatsModal()"><i class="fas fa-times"></i></button>
+      <h2>📊 Statistics</h2>
+      <div id="statsContent" style="text-align:left;"></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-overlay" id="profileModalOverlay">
+    <div class="modal">
+      <button class="close-btn" onclick="closeProfileModal()"><i class="fas fa-times"></i></button>
+      <h2>👤 Profile</h2>
+      <div style="margin:10px 0;"><i class="fas fa-user-circle" style="font-size:60px; color:var(--gold);"></i></div>
+      <p style="margin:5px 0;">Demo Player</p>
+      <p style="color:var(--text-secondary);">Balance: <span id="profileBalance"></span> coins</p>
+      <p style="color:var(--text-secondary);">Spins: <span id="profileSpins"></span></p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Ripple effect
+      function addRipple(e) {
+        const btn = e.currentTarget;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size/2;
+        const y = e.clientY - rect.top - size/2;
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        btn.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+      document.querySelectorAll('.settings-btn, .spin-btn, .claim-btn, .action-card, .nav-item, .bet-chip, .wallet').forEach(el => el.addEventListener('click', addRipple));
+
+      // Splash particles
+      const particlesContainer = document.getElementById('particlesContainer');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div'); p.className = 'particle';
+        p.style.left = Math.random()*100+'%';
+        p.style.bottom = Math.random()*50+'%';
+        p.style.animationDelay = Math.random()*4+'s';
+        p.style.animationDuration = (Math.random()*3+3)+'s';
+        particlesContainer.appendChild(p);
+      }
+
+      // Ambient particles
+      const ambientContainer = document.getElementById('ambientParticlesContainer');
+      for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div'); p.className = 'ambient-particle';
+        p.style.left = Math.random()*100+'%';
+        p.style.animationDelay = Math.random()*8+'s';
+        p.style.animationDuration = (Math.random()*8+6)+'s';
+        ambientContainer.appendChild(p);
+      }
+
+      // Game State
+      let balance = parseInt(localStorage.getItem('velvetSpinBalance')) || 1250;
+      let stats = {
+        spins: parseInt(localStorage.getItem('velvetSpin_spins')) || 0,
+        totalEarned: parseInt(localStorage.getItem('velvetSpin_earned')) || 0,
+        dailyStreak: parseInt(localStorage.getItem('velvetSpin_streak')) || 0,
+        lastDailyDate: localStorage.getItem('velvetSpin_lastDaily') || null
+      };
+      let soundEnabled = localStorage.getItem('velvetSpin_sound') !== 'false';
+      let currentBet = 100; // default
+      updateBalanceDisplay();
+
+      // Bet selection
+      const betChips = document.querySelectorAll('.bet-chip');
+      betChips.forEach(chip => {
+        chip.addEventListener('click', function() {
+          betChips.forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          currentBet = parseInt(this.dataset.bet);
+        });
+      });
+
+      // Theme & Sound
+      if (localStorage.getItem('velvetSpin_theme') === 'light') document.body.classList.add('light-theme');
+      document.getElementById('soundToggle').checked = soundEnabled;
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.checked = document.body.classList.contains('light-theme');
+      themeToggle.addEventListener('change', function() {
+        if (this.checked) { document.body.classList.add('light-theme'); localStorage.setItem('velvetSpin_theme', 'light'); }
+        else { document.body.classList.remove('light-theme'); localStorage.setItem('velvetSpin_theme', 'dark'); }
+      });
+      document.getElementById('soundToggle').addEventListener('change', function() {
+        soundEnabled = this.checked;
+        localStorage.setItem('velvetSpin_sound', soundEnabled);
+      });
+
+      // Login flow
+      const loginScreen = document.getElementById('loginScreen');
+      const homeScreen = document.getElementById('homeScreen');
+      const loginButton = document.getElementById('loginButton');
+      const ageCheck = document.getElementById('ageConfirm');
+      const emailInput = document.getElementById('loginEmail');
+      const passwordInput = document.getElementById('loginPassword');
+
+      if (localStorage.getItem('velvetSpin_loggedIn') === 'true') {
+        loginScreen.style.display = 'none';
+      }
+
+      function validateLogin() {
+        if (!ageCheck.checked) { alert('Please confirm you are 18+ years old.'); return false; }
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (!email || !password) { alert('Please enter your email and password.'); return false; }
+        if (!email.includes('@') || !email.includes('.')) { alert('Please enter a valid email address.'); return false; }
+        return true;
+      }
+
+      loginButton.addEventListener('click', function() {
+        if (!validateLogin()) return;
+        localStorage.setItem('velvetSpin_loggedIn', 'true');
+        localStorage.setItem('velvetSpin_userEmail', emailInput.value);
+        loginScreen.classList.add('hidden');
+        setTimeout(() => {
+          homeScreen.classList.add('active');
+          drawWheel();
+          updateDailyModalState();
+          updateAchievementsUI();
+          updateStatsUI();
+          updateBadges();
+        }, 300);
+      });
+
+      window.skipLogin = function() {
+        localStorage.setItem('velvetSpin_loggedIn', 'true');
+        localStorage.setItem('velvetSpin_userEmail', 'guest@demo.com');
+        loginScreen.classList.add('hidden');
+        setTimeout(() => {
+          homeScreen.classList.add('active');
+          drawWheel();
+          updateDailyModalState();
+          updateAchievementsUI();
+          updateStatsUI();
+          updateBadges();
+        }, 300);
+      };
+
+      // Splash transition
+      setTimeout(() => {
+        document.getElementById('splashScreen').classList.add('fade-out');
+        const loggedIn = localStorage.getItem('velvetSpin_loggedIn') === 'true';
+        if (!loggedIn) {
+          loginScreen.classList.remove('hidden');
+        } else {
+          homeScreen.classList.add('active');
+          drawWheel();
+          updateDailyModalState();
+          updateAchievementsUI();
+          updateStatsUI();
+          updateBadges();
+        }
+      }, 3500);
+
+      // Balance helpers
+      function updateBalanceDisplay() {
+        document.getElementById('balanceDisplay').textContent = balance.toLocaleString();
+        localStorage.setItem('velvetSpinBalance', balance);
+      }
+      function addCoins(amount) {
+        balance += amount;
+        updateBalanceDisplay();
+        stats.totalEarned += amount;
+        localStorage.setItem('velvetSpin_earned', stats.totalEarned);
+        updateAchievementsUI();
+        updateStatsUI();
+        updateBadges();
+      }
+      function deductCoins(amount) {
+        if (balance >= amount) { balance -= amount; updateBalanceDisplay(); return true; }
+        return false;
+      }
+
+      function animateCoinFly(fromElement, toElement) {
+        const fromRect = fromElement.getBoundingClientRect();
+        const toRect = toElement.getBoundingClientRect();
+        const coin = document.createElement('div');
+        coin.className = 'coin-fly';
+        coin.innerHTML = '<i class="fas fa-coins"></i>';
+        coin.style.left = fromRect.left + fromRect.width/2 - 14 + 'px';
+        coin.style.top = fromRect.top + fromRect.height/2 - 14 + 'px';
+        document.body.appendChild(coin);
+        coin.offsetHeight;
+        coin.style.transform = `translate(${toRect.left + toRect.width/2 - (fromRect.left + fromRect.width/2)}px, ${toRect.top + toRect.height/2 - (fromRect.top + fromRect.height/2)}px) scale(0.5)`;
+        coin.style.opacity = '0';
+        coin.addEventListener('transitionend', () => coin.remove());
+        setTimeout(() => coin.remove(), 800);
+      }
+
+      // Wheel
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const segments = [
+        { label: '5', value: 5, color: '#6A0DAD' },
+        { label: '10', value: 10, color: '#1E0033' },
+        { label: '25', value: 25, color: '#D4AF37' },
+        { label: '50', value: 50, color: '#4B0082' },
+        { label: '100', value: 100, color: '#00E5FF' },
+        { label: '200', value: 200, color: '#FFD966' },
+        { label: 'Bonus', value: 150, color: '#FF4500' },
+        { label: '0', value: 0, color: '#333355' }
+      ];
+      const segCount = segments.length;
+      const segAngle = (2 * Math.PI) / segCount;
+      let rotation = 0, spinning = false, spinVelocity = 0, targetRotation = 0, spinAnimationId = null;
+
+      function drawWheel() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width/2, cy = canvas.height/2, radius = 170;
+        for (let i = 0; i < segCount; i++) {
+          const start = i * segAngle + rotation;
+          const end = start + segAngle;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, start, end);
+          ctx.closePath();
+          ctx.fillStyle = segments[i].color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + segAngle/2);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 16px Inter, sans-serif';
+          ctx.shadowColor = 'rgba(0,0,0,0.8)';
+          ctx.shadowBlur = 4;
+          ctx.fillText(segments[i].label, radius*0.65, 6);
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 35, 0, 2*Math.PI);
+        ctx.fillStyle = '#0A0A1A';
+        ctx.fill();
+        ctx.strokeStyle = '#D4AF37';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#D4AF37';
+        ctx.font = 'bold 14px Space Grotesk';
+        ctx.textAlign = 'center';
+        ctx.fillText('SPIN', cx, cy+5);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius+4, 0, 2*Math.PI);
+        ctx.strokeStyle = 'rgba(212,175,55,0.4)';
+        ctx.lineWidth = 3;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#D4AF37';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      function spinWheel() {
+        if (spinning) return;
+        if (!deductCoins(currentBet)) { alert('Not enough coins! Need ' + currentBet + ' coins to spin.'); return; }
+        if (soundEnabled) playSound('spin');
+        stats.spins++;
+        localStorage.setItem('velvetSpin_spins', stats.spins);
+        updateAchievementsUI();
+        updateStatsUI();
+        updateBadges();
+        const idx = Math.floor(Math.random() * segCount);
+        const targetAngle = -Math.PI/2 - (idx * segAngle) - segAngle/2;
+        targetRotation = targetAngle + 5 * 2 * Math.PI;
+        rotation = rotation % (2*Math.PI);
+        spinning = true;
+        const spinBtn = document.getElementById('spinButton');
+        spinBtn.disabled = true;
+        spinBtn.classList.add('spinning');
+        spinVelocity = 0.3;
+        animateSpin();
+      }
+
+      function animateSpin() {
+        const diff = targetRotation - rotation;
+        spinVelocity = diff * 0.05;
+        rotation += spinVelocity;
+        drawWheel();
+        if (Math.abs(diff) < 0.01 && Math.abs(spinVelocity) < 0.001) {
+          rotation = targetRotation;
+          drawWheel();
+          spinning = false;
+          const spinBtn = document.getElementById('spinButton');
+          spinBtn.disabled = false;
+          spinBtn.classList.remove('spinning');
+          const winIdx = getWinningSegment();
+          const baseValue = segments[winIdx].value;
+          if (baseValue > 0) showRewardPopup(baseValue);
+          else alert('Better luck next time!');
+          cancelAnimationFrame(spinAnimationId);
+          return;
+        }
+        spinAnimationId = requestAnimationFrame(animateSpin);
+      }
+
+      function getWinningSegment() {
+        let norm = rotation % (2*Math.PI);
+        let best = 0, bestDist = Infinity;
+        for (let i = 0; i < segCount; i++) {
+          let angle = norm + i*segAngle + segAngle/2;
+          while (angle > Math.PI) angle -= 2*Math.PI;
+          while (angle < -Math.PI) angle += 2*Math.PI;
+          let dist = Math.abs(angle - (-Math.PI/2));
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        }
+        return best;
+      }
+
+      function showRewardPopup(baseValue) {
+        const reward = Math.round(baseValue * (currentBet / 100));
+        document.getElementById('rewardAmount').textContent = '+' + reward;
+        const titleEl = document.getElementById('rewardTitle');
+        titleEl.textContent = '';
+        const text = '🎉 You Won!';
+        let i = 0;
+        const typingInterval = setInterval(() => {
+          titleEl.textContent += text.charAt(i);
+          i++;
+          if (i >= text.length) clearInterval(typingInterval);
+        }, 80);
+        document.getElementById('rewardPopup').classList.add('show');
+        if (soundEnabled) playSound('win');
+        addCoins(reward);
+      }
+      window.closeReward = function() { document.getElementById('rewardPopup').classList.remove('show'); };
+
+      // Sound
+      let audioCtx = null;
+      function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          if (type === 'spin') { osc.frequency.value = 600; osc.type = 'sine'; gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.15); osc.start(); osc.stop(ctx.currentTime+0.15); }
+          else if (type === 'win') { osc.frequency.value = 800; osc.type = 'triangle'; gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.3); osc.start(); osc.stop(ctx.currentTime+0.3); }
+        } catch(e) {}
+      }
+
+      // Daily Bonus
+      function updateDailyModalState() {
+        const today = new Date().toISOString().split('T')[0];
+        const claimBtn = document.getElementById('dailyClaimBtn');
+        const timerDiv = document.getElementById('dailyTimer');
+        const countdownSpan = document.getElementById('countdown');
+        const statusDiv = document.getElementById('dailyStatus');
+        if (stats.lastDailyDate === today) {
+          claimBtn.style.display = 'none'; timerDiv.style.display = 'block';
+          statusDiv.innerHTML = '✅ Daily bonus already collected!';
+          const now = new Date(); const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate()+1); tomorrow.setHours(0,0,0,0);
+          const diff = tomorrow - now;
+          updateCountdown(diff, countdownSpan);
+          window.dailyInterval = setInterval(() => { const d = new Date(new Date().setDate(new Date().getDate()+1)); d.setHours(0,0,0,0); updateCountdown(d - new Date(), countdownSpan); }, 1000);
+        } else {
+          claimBtn.style.display = 'block'; timerDiv.style.display = 'none';
+          statusDiv.innerHTML = `🔥 Streak: ${stats.dailyStreak} day${stats.dailyStreak !== 1 ? 's' : ''}`;
+          claimBtn.disabled = false;
+          if (window.dailyInterval) clearInterval(window.dailyInterval);
+        }
+        updateBadges();
+      }
+
+      function updateCountdown(ms, span) {
+        if (ms <= 0) { span.textContent = 'Available now!'; updateDailyModalState(); return; }
+        const hours = Math.floor(ms / 3600000);
+        const minutes = Math.floor((ms % 3600000) / 60000);
+        const seconds = Math.floor((ms % 60000) / 1000);
+        span.textContent = `${hours}h ${minutes}m ${seconds}s`;
+      }
+
+      window.claimDailyReward = function() {
+        const today = new Date().toISOString().split('T')[0];
+        if (stats.lastDailyDate === today) return;
+        const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+        const yesterdayStr = yesterday.toISOString().split('T')[0];
+        if (stats.lastDailyDate === yesterdayStr) stats.dailyStreak++; else stats.dailyStreak = 1;
+        stats.lastDailyDate = today;
+        localStorage.setItem('velvetSpin_streak', stats.dailyStreak);
+        localStorage.setItem('velvetSpin_lastDaily', stats.lastDailyDate);
+        addCoins(200);
+        animateCoinFly(document.getElementById('dailyClaimBtn'), document.getElementById('walletContainer'));
+        if (soundEnabled) playSound('win');
+        updateDailyModalState();
+        updateBadges();
+      };
+
+      window.openDailyModal = function() { updateDailyModalState(); document.getElementById('dailyModalOverlay').classList.add('active'); };
+      window.closeDailyModal = function() { document.getElementById('dailyModalOverlay').classList.remove('active'); if (window.dailyInterval) { clearInterval(window.dailyInterval); window.dailyInterval = null; } };
+
+      // Achievements
+      function updateAchievementsUI() {
+        const list = document.getElementById('achievementsList');
+        if (!list) return;
+        const achievements = [
+          { name: 'First Spin', target: 1, key: 'spins', reward: 50, claimedKey: 'ach_firstSpin' },
+          { name: 'Spin 10 Times', target: 10, key: 'spins', reward: 200, claimedKey: 'ach_spin10' },
+          { name: 'Earn 500 Coins', target: 500, key: 'totalEarned', reward: 100, claimedKey: 'ach_earn500' },
+          { name: '3-Day Streak', target: 3, key: 'dailyStreak', reward: 300, claimedKey: 'ach_streak3' }
+        ];
+        let html = '';
+        achievements.forEach(ach => {
+          const progress = Math.min(stats[ach.key], ach.target);
+          const percent = (progress / ach.target) * 100;
+          const claimed = localStorage.getItem(ach.claimedKey) === 'true';
+          html += `<div class="progress-item">
+            <div class="progress-label"><span>${ach.name} (${progress}/${ach.target})</span><span>+${ach.reward}🪙</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${percent}%;"></div></div>
+            ${progress >= ach.target && !claimed ? `<button class="claim-btn" style="margin-top:6px; padding:6px 16px; font-size:14px;" onclick="claimAchievement('${ach.claimedKey}', ${ach.reward}, this)">Claim</button>` : ''}
+            ${claimed ? '<span style="color:var(--gold);">✅ Claimed</span>' : ''}
+          </div>`;
+        });
+        list.innerHTML = html || '<p>No achievements yet.</p>';
+        updateBadges();
+      }
+
+      window.claimAchievement = function(key, reward, btn) {
+        localStorage.setItem(key, 'true');
+        addCoins(reward);
+        animateCoinFly(btn, document.getElementById('walletContainer'));
+        if (soundEnabled) playSound('win');
+        updateAchievementsUI();
+      };
+
+      window.openAchievementsModal = function() { updateAchievementsUI(); document.getElementById('achievementsModalOverlay').classList.add('active'); };
+      window.closeAchievementsModal = function() { document.getElementById('achievementsModalOverlay').classList.remove('active'); };
+
+      // Badges
+      function updateBadges() {
+        const today = new Date().toISOString().split('T')[0];
+        const dailyCard = document.getElementById('dailyCard');
+        if (stats.lastDailyDate !== today) dailyCard.classList.add('has-reward'); else dailyCard.classList.remove('has-reward');
+        const achievements = [
+          { target: 1, key: 'spins', claimedKey: 'ach_firstSpin' },
+          { target: 10, key: 'spins', claimedKey: 'ach_spin10' },
+          { target: 500, key: 'totalEarned', claimedKey: 'ach_earn500' },
+          { target: 3, key: 'dailyStreak', claimedKey: 'ach_streak3' }
+        ];
+        let hasUnclaimed = false;
+        achievements.forEach(ach => {
+          const progress = Math.min(stats[ach.key], ach.target);
+          const claimed = localStorage.getItem(ach.claimedKey) === 'true';
+          if (progress >= ach.target && !claimed) hasUnclaimed = true;
+        });
+        document.getElementById('achievementsCard').classList.toggle('has-reward', hasUnclaimed);
+      }
+
+      // Wallet (Deposit/Withdraw)
+      window.openWalletModal = function() { document.getElementById('walletModalOverlay').classList.add('active'); };
+      window.closeWalletModal = function() { document.getElementById('walletModalOverlay').classList.remove('active'); };
+      window.demoDeposit = function() {
+        const amt = parseInt(document.getElementById('walletAmount').value);
+        if (isNaN(amt) || amt <= 0) { alert('Please enter a valid amount.'); return; }
+        addCoins(amt);
+        document.getElementById('walletAmount').value = '';
+        closeWalletModal();
+      };
+      window.demoWithdraw = function() {
+        const amt = parseInt(document.getElementById('walletAmount').value);
+        if (isNaN(amt) || amt <= 0) { alert('Please enter a valid amount.'); return; }
+        if (balance < amt) { alert('Insufficient balance.'); return; }
+        deductCoins(amt);
+        document.getElementById('walletAmount').value = '';
+        closeWalletModal();
+      };
+
+      // Settings
+      window.openSettingsModal = function() { document.getElementById('settingsModalOverlay').classList.add('active'); };
+      window.closeSettingsModal = function() { document.getElementById('settingsModalOverlay').classList.remove('active'); };
+
+      // Stats & Profile
+      function updateStatsUI() {
+        document.getElementById('statsContent').innerHTML = `
+          <p>Total Spins: <strong>${stats.spins}</strong></p>
+          <p>Total Earned: <strong>${stats.totalEarned} coins</strong></p>
+          <p>Daily Streak: <strong>${stats.dailyStreak} day(s)</strong></p>
+        `;
+        document.getElementById('profileBalance').textContent = balance.toLocaleString();
+        document.getElementById('profileSpins').textContent = stats.spins;
+      }
+
+      window.openStatsModal = function() { updateStatsUI(); document.getElementById('statsModalOverlay').classList.add('active'); };
+      window.closeStatsModal = function() { document.getElementById('statsModalOverlay').classList.remove('active'); };
+      window.openProfileModal = function() { updateStatsUI(); document.getElementById('profileModalOverlay').classList.add('active'); };
+      window.closeProfileModal = function() { document.getElementById('profileModalOverlay').classList.remove('active'); };
+
+      // Navigation
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          this.classList.add('active');
+          const tab = this.dataset.tab;
+          if (tab === 'home') {}
+          else if (tab === 'stats') openStatsModal();
+          else if (tab === 'profile') openProfileModal();
+          else if (tab === 'settings') openSettingsModal();
+        });
+      });
+
+      document.getElementById('spinButton').addEventListener('click', spinWheel);
+      document.getElementById('dailyCard').addEventListener('click', openDailyModal);
+      document.getElementById('achievementsCard').addEventListener('click', openAchievementsModal);
+      document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+
+      updateBadges();
+      updateStatsUI();
+    })();
+  </script>
+</body>
+</html>
